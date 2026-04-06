@@ -1,0 +1,7 @@
+============================= 
+Backup iniciado 06/04/2026 15:47:27.93 
+Backup gerado: c:\Users\AGL-SMD\Documents\GitHub\automacao_bom\backup_mysql\backups\backup_automatic_bom_2026-04-06_15-47.sql 
+Backup compactado: c:\Users\AGL-SMD\Documents\GitHub\automacao_bom\backup_mysql\backups\backup_automatic_bom_2026-04-06_15-47.zip 
+Limpeza de backups antigos concluida 
+Backup finalizado 06/04/2026 15:47:29.26 
+============================= 
