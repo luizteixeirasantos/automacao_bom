@@ -5,3 +5,24 @@ Backup compactado: c:\Users\AGL-SMD\Documents\GitHub\automacao_bom\backup_mysql\
 Limpeza de backups antigos concluida 
 Backup finalizado 06/04/2026 15:47:29.26 
 ============================= 
+============================= 
+Backup iniciado 07/04/2026 10:52:36.87 
+Backup gerado: C:\Users\AGL-SMD\Documents\GitHub\automacao_bom\backup_mysql\backups\backup_automatic_bom_2026-04-07_10-52.sql 
+Backup compactado: C:\Users\AGL-SMD\Documents\GitHub\automacao_bom\backup_mysql\backups\backup_automatic_bom_2026-04-07_10-52.zip 
+Limpeza de backups antigos concluida 
+Backup finalizado 07/04/2026 10:52:38.87 
+============================= 
+============================= 
+Backup iniciado 07/04/2026 12:05:09.46 
+Backup gerado: c:\Users\AGL-SMD\Documents\GitHub\automacao_bom\backup_mysql\backups\backup_automatic_bom_2026-04-07_12-05.sql 
+Backup compactado: c:\Users\AGL-SMD\Documents\GitHub\automacao_bom\backup_mysql\backups\backup_automatic_bom_2026-04-07_12-05.zip 
+Limpeza de backups antigos concluida 
+Backup finalizado 07/04/2026 12:05:10.81 
+============================= 
+============================= 
+Backup iniciado 07/04/2026 16:16:39.36 
+Backup gerado: C:\Users\AGL-SMD\Documents\GitHub\automacao_bom\backup_mysql\backups\backup_automatic_bom_2026-04-07_16-16.sql 
+Backup compactado: C:\Users\AGL-SMD\Documents\GitHub\automacao_bom\backup_mysql\backups\backup_automatic_bom_2026-04-07_16-16.zip 
+Limpeza de backups antigos concluida 
+Backup finalizado 07/04/2026 16:16:40.96 
+============================= 

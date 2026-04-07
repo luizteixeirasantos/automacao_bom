@@ -113,41 +113,54 @@ class BomAutomationApp:
             # Configurando os alinhamentos
             center_align = Alignment(horizontal='center', vertical='center')
             left_align = Alignment(horizontal='left', vertical='center')
-            # Novo alinhamento: Centralizado com quebra de linha automática
             wrap_center_align = Alignment(horizontal='center', vertical='center', wrap_text=True)
 
             # Agora os dados começam na linha 15
             start_row = 15 
+            row_offset = 0 # Contador para garantir numeração sequencial dos itens
 
             for index, row in pre_bom.iterrows():
-                try:
-                    pn = int(row['AGL_PN'])
-                except ValueError:
+                raw_pn = row['AGL_PN']
+                raw_designator = row['Designator']
+
+                # Pular apenas se a linha do CSV estiver completamente vazia
+                if pd.isna(raw_pn) and pd.isna(raw_designator):
                     continue
 
-                raw_designator = row['Designator']
                 clean_designator = self.process_ref_des(raw_designator)
+                
+                pn_display = ""
+                db_comp = None
 
-                # Busca no banco
-                cursor.execute("SELECT * FROM components WHERE agl_pn = %s", (pn,))
-                db_comp = cursor.fetchone()
+                # Verifica se há algum PN preenchido na linha
+                if pd.notna(raw_pn) and str(raw_pn).strip() != "":
+                    try:
+                        pn_int = int(float(str(raw_pn).strip()))
+                        pn_display = pn_int
+                        
+                        # Busca no banco apenas se for um número válido
+                        cursor.execute("SELECT * FROM components WHERE agl_pn = %s", (pn_int,))
+                        db_comp = cursor.fetchone()
+                    except ValueError:
+                        # Se não for número (ex: texto solto), exibe como estava, mas não busca no banco
+                        pn_display = str(raw_pn).strip()
 
-                current_row = start_row + index
+                current_row = start_row + row_offset
 
                 # Fórmula em inglês que será traduzida automaticamente pelo Excel para o português.
                 excel_formula = f'=IF(LEN(J{current_row}), (SUM(LEN(J{current_row})-LEN(SUBSTITUTE(J{current_row}," ",""))+1)), "")'
 
-                # Estrutura a linha que será injetada, saltando a Coluna A (índice 1)
+                # Estrutura a linha que será injetada
                 row_data = {
-                    2: index + 1,               # Coluna B - # Item
-                    3: pn,                      # Coluna C - AGL P/N
+                    2: row_offset + 1,          # Coluna B - # Item (agora é sequencial e não falha)
+                    3: pn_display,              # Coluna C - AGL P/N (Preservado, mesmo se não existir no BD)
                     4: db_comp['description'] if db_comp else '',  # Coluna D - Description
                     5: '',                      # Coluna E - Manufacturer
                     6: '',                      # Coluna F - Manufacturer P/N
                     7: '',                      # Coluna G - Alternative Manufacturer
                     8: '',                      # Coluna H - Alternative Manufacturer P/N
                     9: excel_formula,           # Coluna I - Quantity (Fórmula Dinâmica)
-                    10: clean_designator,       # Coluna J - Designator
+                    10: clean_designator,       # Coluna J - Designator (Sempre preservado!)
                     11: db_comp['package'] if db_comp else '',     # Coluna K - Package
                     12: db_comp['lead_number'] if db_comp else '', # Coluna L - Lead Number
                     13: '',                     # Coluna M - Side
@@ -155,7 +168,6 @@ class BomAutomationApp:
                     15: db_comp['marking'] if db_comp else '',     # Coluna O - Marking
                     16: db_comp['packaging'] if db_comp else '',   # Coluna P - Packaging
                     17: '',                     # Coluna Q - Check Box
-                    # Coluna 18 (R) é vazia no template entre Check Box e Note
                     19: ''                      # Coluna S - Note
                 }
 
@@ -166,14 +178,14 @@ class BomAutomationApp:
                     
                     # Aplicação condicional de alinhamento
                     if col_idx == 4:
-                        # Coluna 4 (D) é a Descrição: Alinhada à Esquerda
                         cell.alignment = left_align
                     elif col_idx == 10:
-                        # Coluna 10 (J) é o Designator: Centralizado com Quebra de Linha
                         cell.alignment = wrap_center_align
                     else:
-                        # Restante: Centralizado padrão
                         cell.alignment = center_align
+                
+                # Incrementa o contador de linhas preenchidas
+                row_offset += 1 
 
             # Padrão de nomenclatura: AGL-BOM-DDMMYYYY-XXXXXX-001-A.xlsx
             today_str = datetime.now().strftime("%d%m%Y")
@@ -195,7 +207,7 @@ class BomAutomationApp:
             if conn.is_connected():
                 cursor.close()
                 conn.close()
-                
+                         
     # ==========================================
     # ABA 2: CADASTRAR COMPONENTE
     # ==========================================
